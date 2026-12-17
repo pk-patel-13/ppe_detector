@@ -15,4 +15,6 @@ _Read first, update last._
 3. Copy numbers from `runs/detect/phase1_baseline_n/metrics.json` into `reports/phase_1.md`.
 4. `python src/infer_live.py --weights runs/detect/phase1_baseline_n/weights/best.pt`, note FPS and the top 3 failure types.
 
+**Next phase prompt:** [prompts/PHASE_2.md](prompts/PHASE_2.md)
+
 **Open questions:** none.
