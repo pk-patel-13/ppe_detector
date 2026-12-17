@@ -1,0 +1,17 @@
+# Source dataset for the Phase 1 baseline: Ultralytics Construction-PPE.
+# License: CC BY 4.0 (images + annotations). Attribution:
+# "Ultralytics Construction-PPE Dataset, Ultralytics team, November 2026, CC BY 4.0".
+# Docs: https://docs.ultralytics.com/datasets/detect/construction-ppe
+url: https://github.com/ultralytics/assets/releases/download/v0.0.0/construction-ppe.zip
+extract_folder: construction-ppe
+raw_dir: data/raw
+out_dir: data/ppe3
+data_yaml: configs/data.yaml
+splits: [train, val]
+
+# source class name -> our class name. Everything else (gloves, boots, goggles,
+# forklift and all no_* classes) is dropped.
+keep:
+  Person: person
+  helmet: helmet
+  vest: vest

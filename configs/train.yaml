@@ -1,0 +1,31 @@
+# Phase 1 baseline training config for src/train.py.
+# One change per experiment: copy this file or use CLI overrides, and log the
+# change in reports/phase_N.md.
+
+model: yolo26n.pt          # small pretrained COCO detector; fine-tune, never from scratch
+data: configs/data.yaml
+
+train:                     # passed straight to ultralytics YOLO.train()
+  epochs: 100
+  patience: 20             # early stop if val fitness stalls for 20 epochs
+  imgsz: 640
+  batch: 16                # RTX 4050 (6 GB) handles 16 at 640 for n; drop to 8 if OOM
+  device: ""               # "" = auto (GPU if available)
+  workers: 4
+  seed: 0
+  deterministic: true
+  optimizer: auto
+  cos_lr: false
+  cache: false
+  project: runs/detect
+  name: phase1_baseline_n
+  exist_ok: false          # new run dirs get a numeric suffix instead of overwriting
+  plots: true
+
+smoke:                     # merged over `train` when --smoke is passed
+  epochs: 2
+  fraction: 0.1
+  batch: 8
+  imgsz: 320
+  workers: 2
+  name: smoke
