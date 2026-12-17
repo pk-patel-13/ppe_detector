@@ -23,6 +23,7 @@ from typing import Any
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 def load_yaml(path: Path) -> dict[str, Any]:
@@ -50,11 +51,23 @@ def resolve_data_yaml(data_yaml: Path, out_dir: Path) -> Path:
     return out
 
 
-def build_train_args(cfg: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
-    """Merge configs/train.yaml with CLI overrides into kwargs for ``YOLO.train``."""
+def build_train_args(
+    cfg: dict[str, Any], args: argparse.Namespace, profile: Any | None = None
+) -> dict[str, Any]:
+    """Merge configs/train.yaml, the hardware profile and CLI overrides into ``YOLO.train`` kwargs.
+
+    Precedence, lowest first: train.yaml, smoke section (with --smoke), hardware
+    profile for any value left as ``auto``, explicit CLI flags.
+    """
     train = dict(cfg["train"])
     if args.smoke:
         train.update(cfg.get("smoke", {}))
+    if profile is not None:
+        auto = {"device": profile.device, "batch": profile.train_batch,
+                "workers": profile.train_workers, "amp": profile.amp}
+        for key, val in auto.items():
+            if train.get(key) in (None, "", "auto"):
+                train[key] = val
     for key in ("epochs", "batch", "imgsz", "device", "fraction", "name"):
         val = getattr(args, key)
         if val is not None:
@@ -88,15 +101,22 @@ def main() -> int:
     parser.add_argument("--batch", type=int)
     parser.add_argument("--imgsz", type=int)
     parser.add_argument("--fraction", type=float, help="fraction of train images to use")
-    parser.add_argument("--device", help="'' auto, 'cpu', '0' for first GPU")
+    parser.add_argument("--device", help="'auto' (default), 'cpu', 'mps', '0' for first GPU")
     parser.add_argument("--name", help="run name under runs/detect/")
     args = parser.parse_args()
 
     from ultralytics import YOLO  # imported late so --help works without torch loaded
 
+    import hardware
+
     cfg = load_yaml(args.config)
     model_name = args.model or cfg["model"]
-    train_args = build_train_args(cfg, args)
+    hw = hardware.detect()
+    profile = hardware.recommend(hw, hardware.load_config())
+    print(f"[hardware] {hw.accelerator} ({hw.name}) -> device={profile.device}")
+    for note in profile.notes:
+        print(f"[hardware] note: {note}")
+    train_args = build_train_args(cfg, args, profile)
     data_yaml = resolve_data_yaml(REPO_ROOT / cfg["data"], Path(train_args["project"]) / "_data")
 
     print(f"[train] model={model_name} data={data_yaml}")
@@ -118,6 +138,7 @@ def main() -> int:
         names = val_model.names
     summary = summarize(metrics, names)
     summary.update(
+        hardware=f"{hw.accelerator}: {hw.name}",
         model=model_name,
         train_minutes=round(train_minutes, 2),
         train_args=train_args,

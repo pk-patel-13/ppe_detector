@@ -30,6 +30,7 @@ TBD after the baseline run and live test. List the top 3 failure types with exam
 | **YOLO26n @ 640 as the first model** | Smallest current Ultralytics detector, so the ≥ 20 FPS target is safest; try `s` only if accuracy is the bottleneck. |
 | **`patience: 20`, `epochs: 100`** | Early stopping caps GPU time on a 1k-image dataset. |
 | **Path pinned to absolute in train.py** | Ultralytics resolves relative dataset paths against a global settings folder; pinning keeps runs reproducible. |
+| **Auto hardware profile (`src/hardware.py`)** | Same config runs on the current laptop and the RTX 4050 laptop. Cheapest setup first: n model, AMP/FP16 on NVIDIA only, batch by VRAM, live FPS capped at 25, detector every 2nd frame on CPU. |
 | **Helmet tolerance above person box (0.1 of height)** | Tight person boxes often cut through the helmet, which would push its centre above the box top. Configurable and unit-tested. |
 
 ### Dataset facts (after remap)
@@ -43,8 +44,8 @@ Note from the dataset card: it mixes human-collected and generated images. Expec
 
 ## 5. Work count
 
-- Files created: 16 (src ×4, configs ×4, tests ×1, docs/reports/README/STATUS/MASTER_PROMPT, .gitignore, requirements.txt, pytest.ini)
-- Unit tests: 15 (all pass)
+- Files created: 19 (src ×5, configs ×5, tests ×2, docs/reports/README/STATUS/MASTER_PROMPT, .gitignore, requirements.txt, pytest.ini)
+- Unit tests: 23 (15 rules + 8 hardware, all pass)
 - Experiments: 1 smoke run (CPU, 0.5 min); baseline run TBD
 - Images labeled: 0 (public data)
 - Epochs: 2 (smoke)

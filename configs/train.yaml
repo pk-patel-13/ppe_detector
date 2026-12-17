@@ -9,9 +9,10 @@ train:                     # passed straight to ultralytics YOLO.train()
   epochs: 100
   patience: 20             # early stop if val fitness stalls for 20 epochs
   imgsz: 640
-  batch: 16                # RTX 4050 (6 GB) handles 16 at 640 for n; drop to 8 if OOM
-  device: ""               # "" = auto (GPU if available)
-  workers: 4
+  batch: auto              # auto = from configs/hardware.yaml (by GPU VRAM); or a number
+  device: auto             # auto = CUDA GPU, else Apple MPS, else CPU (src/hardware.py)
+  workers: auto
+  amp: auto                # mixed precision on NVIDIA only
   seed: 0
   deterministic: true
   optimizer: auto
@@ -25,7 +26,5 @@ train:                     # passed straight to ultralytics YOLO.train()
 smoke:                     # merged over `train` when --smoke is passed
   epochs: 2
   fraction: 0.1
-  batch: 8
   imgsz: 320
-  workers: 2
   name: smoke

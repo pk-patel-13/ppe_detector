@@ -22,7 +22,8 @@ A fine-tuned Ultralytics YOLO (n or s, 640 px) detects only what is present: `pe
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-pytest                                              # rules unit tests
+pytest                                              # unit tests
+python src/hardware.py                              # what this machine has + recommended settings
 
 python src/prepare_data.py                          # download + verify + remap dataset (~650 MB)
 python src/train.py --smoke                         # 2-epoch pipeline check (~1 min)
@@ -30,16 +31,16 @@ python src/train.py                                 # Phase 1 baseline run
 python src/infer_live.py --weights runs/detect/phase1_baseline_n/weights/best.pt
 ```
 
-Every script supports `--help`.
+Every script supports `--help`. Device, batch size, worker count and half precision are picked automatically from the hardware (NVIDIA CUDA, Apple MPS or CPU); see [configs/hardware.yaml](configs/hardware.yaml). The live demo caps FPS at 25 and, on CPU, runs the detector on every 2nd frame to save power.
 
 > **GPU note:** on Linux, `torch` from PyPI includes CUDA. On Windows, the PyPI `torch` wheel is CPU-only; check with `python -c "import torch; print(torch.cuda.is_available())"` before a long run.
 
 ## Layout
 
 ```
-configs/   data.yaml, prepare_data.yaml, train.yaml, rules.yaml
-src/       prepare_data.py, train.py, infer_live.py, rules.py
-tests/     unit tests for rules.py
+configs/   data.yaml, prepare_data.yaml, train.yaml, rules.yaml, hardware.yaml
+src/       prepare_data.py, train.py, infer_live.py, rules.py, hardware.py
+tests/     unit tests for rules.py and hardware.py
 reports/   phase_N.md, FINAL_REPORT.md
 docs/      ARCHITECTURE.md
 data/ runs/   (gitignored: datasets, training runs, weights)
