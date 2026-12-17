@@ -1,0 +1,7 @@
+# Settings for src/error_analysis.py (image size comes from train.imgsz in configs/train.yaml).
+
+conf: 0.25               # predictions below this confidence are ignored (the Ultralytics default)
+iou: 0.5                 # a prediction matches a ground-truth box of the same class at or above this
+loose_iou: 0.1           # a false positive overlapping its own class this much is "loose or duplicate"
+small_px: 32             # box side (square root of area) below this is "small" (COCO convention)
+medium_px: 96            # below this is "medium", otherwise "large"

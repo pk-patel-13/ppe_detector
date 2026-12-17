@@ -1,0 +1,15 @@
+# Frozen own test set (Phase 2). Used ONLY for evaluation:
+#   python src/eval.py --weights <best.pt> --data configs/data_own_test.yaml --split test
+# Never train or tune on it. Ultralytics requires train and val keys, so they point at the
+# same folder; no script in this project trains with this file.
+# `path` is relative to the project root (eval.py changes into it).
+
+path: data/test_own
+train: images
+val: images
+test: images
+
+names:
+  0: person
+  1: helmet
+  2: vest

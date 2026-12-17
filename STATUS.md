@@ -2,19 +2,34 @@
 
 _Read first, update last._
 
-**Phase:** 1 Baseline (setup done, baseline training not yet run)
+**Phase:** 2 My data (tooling ready; own footage not yet recorded)
 
 **Last result (2026-12-17):**
-- Repo scaffold, `rules.py`, auto hardware profile (`hardware.py`), 23 passing unit tests.
-- Dataset: Ultralytics Construction-PPE (CC BY 4.0), remapped to 3 classes. 800 train / 200 val images; val has 481 person, 294 helmet, 340 vest boxes.
-- CPU smoke test (2 epochs, 10% of train, 320 px) ran end to end: mAP@50 0.155. This only proves the pipeline works; it is not a baseline.
+- Phase 1 baseline `phase1_baseline_n` (YOLO26n, 100 epochs, 15 min on the RTX 5060 laptop): **mAP@50 0.917**, mAP@50-95 0.746, P 0.961, R 0.858 on the public val split. Helmet is the weakest class (AP50 0.871). Live pipeline 32 FPS uncapped. Details in [reports/phase_1.md](reports/phase_1.md).
+- Phase 2 tooling written: `capture.py`, `split_own.py`, `prelabel.py`, `label_tool.py`, `eval.py`, `error_analysis.py`, `rules_check.py`, Exp A configs, `docs/LABELING.md`. 63 unit tests pass.
+- Capture blur gate fixed: a sharp plain-wall scene was rejected 389/389 as blur by the fixed threshold of 100 (real scores were about 23 to 65). The threshold is now calibrated per session (50% of the median over 10 s, floor 5), measured on the person box when a person is detected, shown live in the overlay, and `--blur-thresh` overrides it.
+- Trial after the fix (`trial_blur_fix`): 0 of 169 frames rejected as blur (score about 53, threshold 26.6), but only 1 kept; the other 168 were near-duplicates because the scene was static with no person in it.
+- Nothing is measured on own footage yet.
 
-**Next step (current laptop now, RTX 4050 laptop later; settings adapt automatically):**
-1. `pip install -r requirements.txt`, then `python src/hardware.py` to see what the laptop has and the settings it will use.
-2. `python src/prepare_data.py`, then `python src/train.py --smoke`. Check the per-epoch time: if a full run would take over 1 hour (likely on CPU), decide before starting `python src/train.py`.
-3. Copy numbers from `runs/detect/phase1_baseline_n/metrics.json` into `reports/phase_1.md`.
-4. `python src/infer_live.py --weights runs/detect/phase1_baseline_n/weights/best.pt`, note FPS and the top 3 failure types.
+**Next step:**
+1. Trial with a person in frame: `python src/capture.py --lighting "..." --location "..." --max-kept 20`. Hold still for the 10 s calibration, then move. Check `frames.csv`: if distinct poses are rejected as `near_duplicate`, lower `gate.duplicate.max_hamming_bits` in `configs/capture.yaml` (now 5 of 64 bits; untuned for a person at the edge of a plain wall).
+2. Record at least 4 sessions, about 300 kept frames, with different lighting, clothing, distance and angles, 1 to 3 people, partial occlusion and the hard cases from [prompts/PHASE_2.md](prompts/PHASE_2.md). About 30% of people non-compliant. Make one session short (about 30 frames) so val lands near 15%.
+3. `python src/split_own.py --dry-run`, then `python src/split_own.py`. Commit the two manifests it writes to `configs/`.
+4. Label the test set by hand: `python src/label_tool.py --images data/test_own/images`.
+5. `python src/prelabel.py --weights runs/detect/phase1_baseline_n/weights/best.pt`, then correct with `label_tool.py` on `data/labeled/own/images/train` and `.../val`. QA with `--qa 0.1`.
+6. Baseline on own data: `eval.py` and `error_analysis.py` with `--data configs/data_own_test.yaml --split test`.
+7. Exp A: `python src/train.py --config configs/train_exp_a.yaml --smoke`, then the full run; evaluate on the own test set. Further experiments one change at a time, as the error analysis justifies.
+8. Rules check: `python src/rules_check.py --init`, `--annotate`, then with and without `--weights`.
+9. Write `reports/phase_2.md`; update `docs/ARCHITECTURE.md` and this file.
+
+**Environment on this laptop:** `.venv` on Python 3.13, torch 2.14.1+cu130, ultralytics 8.4.230 (install steps in the README). `YOLO_AUTOINSTALL=false` and `yolo settings sync=False` are set.
+
+**Open questions and unverified points:**
+- `label_tool.py` and the `rules_check.py --annotate` window are unit-tested for their logic but have not been tried by hand on real frames.
+- The live demo has not been watched by a person, so Phase 1 has no live failure types yet; FPS was measured on a scene without people.
+- The near-duplicate threshold and the exposure thresholds in `configs/capture.yaml` are starting values.
+- Label Studio could not be resolved from wheels on Windows (Python 3.13 and 3.12), so labeling uses the project's own `label_tool.py`.
+- A first attempt at the baseline run hung before finishing an epoch; a restart ran normally. Cause unknown.
+- A Phase 4 demo video would be blocked by `.gitignore` (all video is ignored because own frames show people); decide then how to ship it.
 
 **Next phase prompt:** [prompts/PHASE_2.md](prompts/PHASE_2.md)
-
-**Open questions:** none.
