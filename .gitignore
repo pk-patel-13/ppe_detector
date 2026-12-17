@@ -1,0 +1,25 @@
+# Data, runs and weights never go in git
+data/
+runs/
+*.pt
+*.onnx
+*.engine
+datasets/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets
+.env
+*.key
