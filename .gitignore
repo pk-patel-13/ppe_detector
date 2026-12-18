@@ -23,3 +23,17 @@ Thumbs.db
 # Secrets
 .env
 *.key
+
+# Webcam frames, images and video never go in git (they show people), wherever they are saved
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.webp
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.zip
+compliance.csv
+.reviewed

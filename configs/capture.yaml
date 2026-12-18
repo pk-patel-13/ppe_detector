@@ -1,0 +1,49 @@
+# Phase 2 config: webcam capture, clean-data gate, by-session split, pre-labeling.
+# Read by src/capture.py, src/split_own.py and src/prelabel.py.
+# frames.csv in each session logs every metric for every checked frame; tune from that.
+
+camera:
+  index: 0               # webcam index for OpenCV
+  width: 1280            # requested size; the camera may give something else
+  height: 720
+
+capture:
+  save_fps: 2.0          # frames checked per second (not the camera frame rate)
+  min_long_side: 640     # abort if the camera's long side is smaller than this
+  jpeg_quality: 95
+  out_dir: data/raw/own  # one folder per session below this
+
+gate:
+  blur:
+    # No fixed threshold: the score (variance of the Laplacian) depends on the scene. A plain
+    # wall scored about 23 on this webcam, a busy room scores in the hundreds. Each session
+    # calibrates first; --blur-thresh overrides.
+    calibrate_seconds: 10.0    # sample the blur score this long before recording starts
+    calibrate_fps: 5.0         # samples per second during calibration
+    median_ratio: 0.5          # threshold = this share of the median calibration score...
+    floor: 5.0                 # ...but never below this (a defocused frame of a plain wall)
+    # Blur is measured on the largest person box when a person is detected, else the whole frame.
+    person_weights: runs/detect/phase1_baseline_n/weights/best.pt   # skipped if the file is missing
+    person_conf: 0.4
+    person_imgsz: 640
+    min_region_px: 64          # person boxes smaller than this on a side fall back to the whole frame
+  exposure:
+    min_mean: 40.0             # reject if mean brightness (0-255) is below this: too dark
+    max_mean: 215.0            # reject if above this: blown out
+    clip_low: 5                # pixels at or below this count as clipped black
+    clip_high: 250             # pixels at or above this count as clipped white
+    max_clipped_share: 0.25    # reject if clipped black + white pixels exceed this share
+  duplicate:
+    hash_size: 8               # difference hash of hash_size x hash_size = 64 bits
+    max_hamming_bits: 5        # reject if within this many bits of the last KEPT frame
+
+split:
+  test_target_frames: 100      # whole sessions are picked to land closest to this
+  val_share: 0.15              # share of the remaining frames that go to val, by session
+  test_dir: data/test_own
+  own_dir: data/labeled/own
+  test_manifest: configs/test_own_manifest.txt
+  trainval_manifest: configs/own_trainval_manifest.txt
+
+prelabel:
+  conf: 0.25                   # boxes below this confidence are not written
