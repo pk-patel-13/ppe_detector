@@ -1,0 +1,11 @@
+# 3-class PPE dataset produced by src/prepare_data.py (Phase 1 baseline).
+# `path` is relative to the repo root; src/train.py resolves it to an absolute
+# path before training, so Ultralytics' global datasets_dir is not used.
+path: data/ppe3
+train: images/train
+val: images/val
+
+names:
+  0: person
+  1: helmet
+  2: vest

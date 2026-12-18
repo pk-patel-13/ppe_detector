@@ -1,0 +1,20 @@
+# Compliance rules for src/rules.py. Fractions are of the person box height,
+# measured from its top edge (0 = top, 1 = bottom).
+
+# Helmet centre must be in the top third of the person box...
+helmet_top_fraction: 0.3333
+# ...or at most this far above the box top (helmets can stick out of tight boxes).
+helmet_above_tolerance: 0.1
+
+# Vest centre must be in the torso band.
+vest_band_top: 0.2
+vest_band_bottom: 0.75
+
+# Detections below these confidences are ignored by the rules.
+min_conf:
+  person: 0.4
+  helmet: 0.35
+  vest: 0.35
+
+# Phase 3: a violation fires only after it persists this many frames (~0.5 s at 30 FPS).
+n_frames: 15

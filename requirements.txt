@@ -1,0 +1,4 @@
+# All from PyPI. Pinned versions verified with Python 3.13 (needs Python >= 3.10).
+ultralytics==8.4.245   # AGPL-3.0; pulls torch, torchvision, opencv-python, numpy
+pyyaml==6.0.5
+pytest==9.2.0

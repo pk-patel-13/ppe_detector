@@ -1,0 +1,28 @@
+# Hardware profiles for src/hardware.py. Used when device is "auto" in
+# configs/train.yaml or infer_live.py. Goal: lowest cost and energy that still
+# meets the targets (>= 20 FPS live, mAP bar on own footage).
+
+model: yolo26n.pt        # smallest detector first; try s only if accuracy is the bottleneck
+max_workers: 4           # dataloader workers, capped at cores - 1
+live_fps_cap: 25         # target is 20; cap a bit above it, never run flat out (saves power and heat)
+
+cuda:
+  # [min VRAM in GB, batch] at imgsz 640 for the n model; largest matching row wins
+  vram_batch: [[0, 4], [4, 8], [6, 16], [10, 32]]
+  batch: 4
+  amp: true              # mixed precision: faster and less memory, no accuracy cost
+  live_half: true        # FP16 inference
+  live_detect_every: 1
+  low_vram_gb: 6
+
+mps:                     # Apple Silicon
+  batch: 8
+  amp: false
+  live_half: false
+  live_detect_every: 1
+
+cpu:
+  batch: 4
+  amp: false
+  live_half: false
+  live_detect_every: 2   # run the detector on every 2nd frame, reuse boxes in between
