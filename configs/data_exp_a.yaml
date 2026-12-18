@@ -1,0 +1,17 @@
+# Exp A dataset (Phase 2): public data plus own labeled train frames.
+#   python src/train.py --config configs/train_exp_a.yaml
+# The frozen test set (data/test_own) is deliberately not listed here.
+# val mixes public val and own val, so model selection sees both domains.
+# `path` is relative to the repo root; src/train.py resolves it to an absolute path.
+path: data
+train:
+  - ppe3/images/train
+  - labeled/own/images/train
+val:
+  - ppe3/images/val
+  - labeled/own/images/val
+
+names:
+  0: person
+  1: helmet
+  2: vest

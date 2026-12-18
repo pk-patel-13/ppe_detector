@@ -42,8 +42,10 @@ def resolve_data_yaml(data_yaml: Path, out_dir: Path) -> Path:
     root = Path(cfg["path"])
     if not root.is_absolute():
         root = (REPO_ROOT / root).resolve()
-    if not (root / cfg["train"]).exists():
-        raise FileNotFoundError(f"{root / cfg['train']} not found; run src/prepare_data.py first")
+    # `train` may be one folder or a list of folders (public + own frames).
+    for folder in cfg["train"] if isinstance(cfg["train"], list) else [cfg["train"]]:
+        if not (root / folder).exists():
+            raise FileNotFoundError(f"{root / folder} not found; run src/prepare_data.py (and src/split_own.py) first")
     cfg["path"] = str(root)
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / "data_resolved.yaml"
@@ -111,6 +113,8 @@ def main() -> int:
 
     cfg = load_yaml(args.config)
     model_name = args.model or cfg["model"]
+    if (REPO_ROOT / model_name).is_file():  # own checkpoint given relative to the repo root
+        model_name = str(REPO_ROOT / model_name)
     hw = hardware.detect()
     profile = hardware.recommend(hw, hardware.load_config())
     print(f"[hardware] {hw.accelerator} ({hw.name}) -> device={profile.device}")

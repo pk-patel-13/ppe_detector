@@ -1,0 +1,33 @@
+# Exp A (Phase 2): fine-tune the Phase 1 baseline on public + own train frames.
+#   python src/train.py --config configs/train_exp_a.yaml --smoke
+#   python src/train.py --config configs/train_exp_a.yaml
+# The one change against the baseline: the own train frames are added to the data, starting
+# from the baseline weights for about 30 epochs. Everything else matches configs/train.yaml,
+# including the hardware auto-profile.
+
+model: runs/detect/phase1_baseline_n/weights/best.pt   # Phase 1 baseline, relative to the repo root
+data: configs/data_exp_a.yaml
+
+train:
+  epochs: 30
+  patience: 20
+  imgsz: 640
+  batch: auto
+  device: auto
+  workers: auto
+  amp: auto
+  seed: 0
+  deterministic: true
+  optimizer: auto
+  cos_lr: false
+  cache: false
+  project: runs/detect
+  name: phase2_exp_a
+  exist_ok: false
+  plots: true
+
+smoke:
+  epochs: 2
+  fraction: 0.1
+  imgsz: 320
+  name: smoke_exp_a
